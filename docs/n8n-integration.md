@@ -30,13 +30,13 @@ The gateway validates the body, enforces the configured agency, checks the actio
 
 ## Import and configure an n8n workflow
 
-1. In n8n, create or import a workflow for one action. Set a **Webhook** trigger to POST and use a unique production path. Activate the workflow and copy its production URL (test URLs only work while listening for a test event).
+1. In n8n, create or import a workflow for one action. Set a **Webhook** trigger to POST and use a unique production path. Publish the workflow and copy its production URL (test URLs only work while listening for a test event).
 2. Protect the Webhook trigger with **Header Auth**. Set the header name to `Authorization` and the value to `Bearer <same N8N_WEBHOOK_TOKEN>`. If the n8n version/hosting setup does not support this auth mode, validate the same bearer token in an early Code/IF node and stop execution on failure.
 3. Add a Switch node that checks `action`, or create one workflow per action and use the action-specific URL. Reject unexpected actions and agency IDs before calling external services.
 4. Add a deduplication check using `agency_id + action + idempotency_key` before any non-idempotent side effect. Persist processed keys in a store with suitable retention.
 5. For each external app, add its n8n node and select an OAuth credential. Create the OAuth credential in n8n's Credentials area using the provider's current OAuth app/client setup, required scopes, and redirect URL shown by n8n. Complete consent, then select the saved credential on the node. Keep client secrets and refresh tokens in n8n's credential store; never place them in this repository or send them through the EstateFlow gateway.
 6. Test with a non-production action and verify the agency, action, and idempotency checks. Then activate the workflow and add only its production HTTPS URL to `N8N_ACTION_WEBHOOKS`.
 
-Import JSON through **Workflows → Import from File** or paste it through **Import from URL/clipboard**, then configure credentials after import; exported workflows generally reference credentials by name/ID and do not include usable OAuth secrets. Review imported nodes and expressions before activation, since workflows can execute external side effects.
+Import JSON from the workflow editor's **Workflow → Import from File** menu, or copy the workflow JSON and paste it onto the editor canvas. Then configure credentials after import. Exported workflows may include credential names and IDs, so anonymize them before sharing; never include authentication headers or secrets in workflow JSON. n8n's current production webhook flow registers the production URL when you publish the workflow. Review imported nodes and expressions before activation, since workflows can execute external side effects.
 
 The repository does not prescribe an app-specific OAuth workflow because the missing app and its required scopes are selected by the operator. Use n8n's official node and credential documentation for that provider.
