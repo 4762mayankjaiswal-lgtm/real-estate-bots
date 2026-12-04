@@ -91,6 +91,18 @@ class GatewayTests(unittest.TestCase):
             dispatch_to_n8n(payload, "Bearer caller-secret")
         self.assertEqual(raised.exception.status_code, 413)
 
+    def test_maps_upstream_timeout_to_gateway_timeout(self):
+        import urllib.error
+        payload = DispatchRequest(agency_id="agency_123", action="create_invoice")
+        failure = urllib.error.HTTPError(
+            "https://n8n.example", 504, "timeout details", {}, None
+        )
+        with patch("n8n_gateway.urllib.request.urlopen", side_effect=failure):
+            with self.assertRaises(HTTPException) as raised:
+                dispatch_to_n8n(payload, "Bearer caller-secret")
+        self.assertEqual(raised.exception.status_code, 504)
+        self.assertEqual(raised.exception.detail, "n8n request timed out")
+
     def test_hides_upstream_failure_details(self):
         import urllib.error
         payload = DispatchRequest(agency_id="agency_123", action="create_invoice")
