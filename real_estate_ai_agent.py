@@ -2728,6 +2728,7 @@ class UnifiedRealEstateAgencyEngine:
 try:
     from fastapi import FastAPI, HTTPException, Request
     from fastapi.responses import HTMLResponse, Response
+    from n8n_gateway import router as n8n_gateway_router
 
     app = FastAPI(
         title="Real Estate AI Agency Engine v4.0 (Chief of Staff + Load-Balanced Catchers)",
@@ -2735,6 +2736,7 @@ try:
         version="4.0.0"
     )
     engine = UnifiedRealEstateAgencyEngine()
+    app.include_router(n8n_gateway_router)
 
     @app.get("/", response_class=HTMLResponse)
     def root_portal():
