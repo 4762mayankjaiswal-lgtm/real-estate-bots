@@ -143,15 +143,15 @@ def dispatch_to_n8n(
             return {"status": "accepted", "action": payload.action, "result": result}
     except HTTPException:
         raise
+    except urllib.error.HTTPError as exc:
+        status_code = 504 if exc.code in (408, 504) else 502
+        detail = "n8n request timed out" if status_code == 504 else "n8n request failed"
+        raise HTTPException(status_code=status_code, detail=detail) from exc
     except (TimeoutError, urllib.error.URLError) as exc:
         if isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, TimeoutError):
             raise HTTPException(status_code=504, detail="n8n request timed out") from exc
         if isinstance(exc, TimeoutError):
             raise HTTPException(status_code=504, detail="n8n request timed out") from exc
         raise HTTPException(status_code=502, detail="n8n request failed") from exc
-    except urllib.error.HTTPError as exc:
-        status_code = 504 if exc.code in (408, 504) else 502
-        detail = "n8n request timed out" if status_code == 504 else "n8n request failed"
-        raise HTTPException(status_code=status_code, detail=detail) from exc
     except OSError as exc:
         raise HTTPException(status_code=502, detail="n8n request failed") from exc
